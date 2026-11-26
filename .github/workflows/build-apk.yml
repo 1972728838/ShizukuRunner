@@ -12,17 +12,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up JDK 21
+      # 修改这里：将 21 改为 17
+      - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
-          java-version: '21'
+          java-version: '17'
           distribution: 'temurin'
 
-      # 关键修改：将 @v3 升级为 @v4，修复 sdkmanager 版本错误
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
 
-      # 使用官方命令行工具安装特定版本的 NDK
+      # 先尝试安装 NDK，如果原作者配置了自动下载，这步其实也可以省，但保留更稳妥
       - name: Install NDK
         run: sdkmanager --channel=3 "ndk;29.0.14206865"
 
