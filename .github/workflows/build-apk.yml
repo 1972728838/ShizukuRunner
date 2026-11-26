@@ -3,7 +3,7 @@ name: Build ShizukuRunner APK
 on:
   push:
     branches: [ main, master ]
-  workflow_dispatch: # 允许你在GitHub网页上手动点击运行
+  workflow_dispatch: 
 
 jobs:
   build:
@@ -12,28 +12,30 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # 1. 显式安装 JDK 21 (项目要求)
+      # 1. 设置 JDK 21
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
           java-version: '21'
           distribution: 'temurin'
 
-      # 2. 安装指定版本的 Android NDK (项目要求)
-      - name: Setup NDK
-        uses: nttld/setup-ndk@v1
-        id: setup-ndk
-        with:
-          ndk-version: 29.0.14206865 # 必须匹配，否则CMake会失败
+      # 2. 准备 Android 环境
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
 
-      # 3. 构建 Debug APK (无需配置签名，开箱即用)
+      # 3. 使用官方命令行工具安装特定版本的 NDK
+      - name: Install NDK
+        run: sdkmanager "ndk;29.0.14206865"
+
+      # 4. 构建 Debug APK
       - name: Build Debug APK
-        run: ./gradlew :manager:assembleDebug --stacktrace
+        run: ./gradlew assembleDebug --stacktrace
 
-      # 4. 上传构建好的 APK 供下载
+      # 5. 上传 APK
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ShizukuRunner-debug-apk
-          path: manager/build/outputs/apk/debug/*.apk
+          # 使用 ** 通配符，确保不管你的模块叫 app 还是 manager，都能抓到 APK
+          path: '**/build/outputs/apk/debug/*.apk'
           if-no-files-found: error
