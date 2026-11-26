@@ -12,30 +12,29 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # 1. 设置 JDK 21
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
           java-version: '21'
           distribution: 'temurin'
 
-      # 2. 准备 Android 环境
+      # 关键修改：将 @v3 升级为 @v4，修复 sdkmanager 版本错误
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
-      # 3. 使用官方命令行工具安装特定版本的 NDK
+      # 使用官方命令行工具安装特定版本的 NDK
       - name: Install NDK
-        run: sdkmanager "ndk;29.0.14206865"
+        run: sdkmanager --channel=3 "ndk;29.0.14206865"
 
-      # 4. 构建 Debug APK
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
       - name: Build Debug APK
         run: ./gradlew assembleDebug --stacktrace
 
-      # 5. 上传 APK
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ShizukuRunner-debug-apk
-          # 使用 ** 通配符，确保不管你的模块叫 app 还是 manager，都能抓到 APK
           path: '**/build/outputs/apk/debug/*.apk'
           if-no-files-found: error
